@@ -1,0 +1,533 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Comeback Tracker — PPL</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@75,500..900&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#101214;
+    --card:#191d21;
+    --card-hover:#1e2328;
+    --line:#2a3138;
+    --text:#e8ebee;
+    --muted:#8b949e;
+    --amber:#f5b942;
+    --amber-dim:#8a6a26;
+    --green:#4ade80;
+    --push:#f5b942;
+    --pull:#60a5fa;
+    --legs:#4ade80;
+    --rest:#8b949e;
+    --radius:14px;
+  }
+  *{margin:0;padding:0;box-sizing:border-box}
+  body{
+    background:var(--bg);
+    color:var(--text);
+    font-family:'Inter',system-ui,sans-serif;
+    font-size:15px;
+    line-height:1.5;
+    padding-bottom:80px;
+  }
+  .wrap{max-width:680px;margin:0 auto;padding:0 16px}
+
+  /* ---- header ---- */
+  header{
+    padding:36px 0 20px;
+    border-bottom:1px solid var(--line);
+    margin-bottom:20px;
+  }
+  .eyebrow{
+    font-family:'Archivo',sans-serif;
+    font-stretch:75%;
+    font-weight:600;
+    letter-spacing:.18em;
+    text-transform:uppercase;
+    font-size:11px;
+    color:var(--amber);
+    margin-bottom:6px;
+  }
+  h1{
+    font-family:'Archivo',sans-serif;
+    font-stretch:75%;
+    font-weight:850;
+    font-size:clamp(30px,7vw,42px);
+    line-height:1.05;
+    text-transform:uppercase;
+    letter-spacing:.01em;
+  }
+  h1 .thin{color:var(--muted);font-weight:600}
+
+  /* ---- phase selector (signature) ---- */
+  .phase{
+    margin:20px 0 8px;
+    background:var(--card);
+    border:1px solid var(--line);
+    border-radius:var(--radius);
+    padding:14px;
+  }
+  .phase-label{font-size:12px;color:var(--muted);text-transform:uppercase;letter-spacing:.12em;margin-bottom:10px;font-weight:600}
+  .phase-btns{display:flex;gap:8px}
+  .phase-btn{
+    flex:1;
+    background:transparent;
+    border:1px solid var(--line);
+    border-radius:10px;
+    color:var(--muted);
+    font-family:'Archivo',sans-serif;
+    font-stretch:75%;
+    font-weight:700;
+    font-size:13px;
+    text-transform:uppercase;
+    letter-spacing:.06em;
+    padding:10px 4px;
+    cursor:pointer;
+    transition:all .15s;
+  }
+  .phase-btn small{display:block;font-family:'Inter',sans-serif;font-weight:500;font-size:10px;text-transform:none;letter-spacing:0;margin-top:2px;color:var(--muted)}
+  .phase-btn.active{
+    background:var(--amber);
+    border-color:var(--amber);
+    color:#171205;
+  }
+  .phase-btn.active small{color:#4a3a10}
+  .phase-note{
+    margin-top:10px;
+    font-size:13px;
+    color:var(--amber);
+    background:rgba(245,185,66,.08);
+    border-radius:8px;
+    padding:8px 12px;
+  }
+
+  /* ---- stats bar ---- */
+  .stats{display:flex;gap:8px;margin:16px 0 24px}
+  .stat{
+    flex:1;
+    background:var(--card);
+    border:1px solid var(--line);
+    border-radius:var(--radius);
+    padding:12px;
+    text-align:center;
+  }
+  .stat b{
+    display:block;
+    font-family:'Archivo',sans-serif;
+    font-stretch:75%;
+    font-weight:800;
+    font-size:24px;
+    color:var(--amber);
+  }
+  .stat span{font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:.08em}
+
+  /* ---- day cards ---- */
+  .day{
+    background:var(--card);
+    border:1px solid var(--line);
+    border-radius:var(--radius);
+    margin-bottom:12px;
+    overflow:hidden;
+    transition:border-color .15s;
+  }
+  .day.done{border-color:var(--green)}
+  .day-head{
+    display:flex;
+    align-items:center;
+    gap:12px;
+    padding:14px 16px;
+    cursor:pointer;
+    user-select:none;
+  }
+  .day-head:hover{background:var(--card-hover)}
+  .day-tag{
+    font-family:'Archivo',sans-serif;
+    font-stretch:75%;
+    font-weight:800;
+    font-size:12px;
+    text-transform:uppercase;
+    letter-spacing:.08em;
+    padding:4px 10px;
+    border-radius:6px;
+    white-space:nowrap;
+  }
+  .tag-push{background:rgba(245,185,66,.14);color:var(--push)}
+  .tag-pull{background:rgba(96,165,250,.14);color:var(--pull)}
+  .tag-legs{background:rgba(74,222,128,.14);color:var(--legs)}
+  .tag-rest{background:rgba(139,148,158,.14);color:var(--rest)}
+  .day-title{flex:1;min-width:0}
+  .day-title b{font-weight:600;font-size:15px}
+  .day-title span{display:block;font-size:12px;color:var(--muted)}
+  .day-progress{
+    font-family:'Archivo',sans-serif;
+    font-stretch:75%;
+    font-weight:700;
+    font-size:13px;
+    color:var(--muted);
+  }
+  .day-progress.full{color:var(--green)}
+  .chev{color:var(--muted);transition:transform .2s;font-size:12px}
+  .day.open .chev{transform:rotate(180deg)}
+  .day-body{display:none;border-top:1px solid var(--line)}
+  .day.open .day-body{display:block}
+
+  .section-label{
+    font-size:11px;
+    color:var(--muted);
+    text-transform:uppercase;
+    letter-spacing:.12em;
+    font-weight:600;
+    padding:12px 16px 4px;
+  }
+  .ex{
+    display:flex;
+    align-items:center;
+    gap:12px;
+    padding:10px 16px;
+    cursor:pointer;
+  }
+  .ex:hover{background:var(--card-hover)}
+  .ex input{display:none}
+  .box{
+    width:22px;height:22px;
+    border:2px solid var(--line);
+    border-radius:6px;
+    flex-shrink:0;
+    display:flex;align-items:center;justify-content:center;
+    transition:all .15s;
+    font-size:13px;
+    color:transparent;
+  }
+  .ex input:checked + .box{
+    background:var(--green);
+    border-color:var(--green);
+    color:#0c2913;
+  }
+  .ex-info{flex:1;min-width:0}
+  .ex-name{font-weight:500;font-size:14px}
+  .ex input:checked ~ .ex-info .ex-name{color:var(--muted);text-decoration:line-through}
+  .ex-sets{font-size:12px;color:var(--muted)}
+  .ramp-hint{
+    font-size:11px;
+    color:var(--amber);
+    background:rgba(245,185,66,.1);
+    padding:2px 8px;
+    border-radius:5px;
+    white-space:nowrap;
+  }
+
+  .rest-body{padding:16px;color:var(--muted);font-size:14px}
+
+  /* ---- kegel tracker ---- */
+  .kegel{
+    background:var(--card);
+    border:1px solid var(--line);
+    border-radius:var(--radius);
+    padding:16px;
+    margin:24px 0 12px;
+  }
+  .kegel h2{
+    font-family:'Archivo',sans-serif;
+    font-stretch:75%;
+    font-weight:800;
+    font-size:18px;
+    text-transform:uppercase;
+    margin-bottom:2px;
+  }
+  .kegel p{font-size:13px;color:var(--muted);margin-bottom:14px}
+  .kegel-slots{display:flex;gap:8px}
+  .kegel-slot{
+    flex:1;
+    border:1px solid var(--line);
+    border-radius:10px;
+    padding:12px 4px;
+    text-align:center;
+    cursor:pointer;
+    transition:all .15s;
+    font-size:13px;
+    color:var(--muted);
+  }
+  .kegel-slot .ico{font-size:20px;display:block;margin-bottom:4px}
+  .kegel-slot.done{
+    background:rgba(74,222,128,.1);
+    border-color:var(--green);
+    color:var(--green);
+  }
+
+  /* ---- footer buttons ---- */
+  .actions{display:flex;gap:10px;margin-top:20px}
+  .btn{
+    flex:1;
+    background:var(--card);
+    border:1px solid var(--line);
+    color:var(--muted);
+    border-radius:10px;
+    padding:12px;
+    font-family:'Inter',sans-serif;
+    font-weight:600;
+    font-size:13px;
+    cursor:pointer;
+  }
+  .btn:hover{background:var(--card-hover);color:var(--text)}
+
+  .footnote{margin-top:16px;font-size:12px;color:var(--muted);text-align:center}
+
+  @media (max-width:420px){
+    .day-tag{font-size:11px;padding:3px 8px}
+    .ramp-hint{display:none}
+  }
+  @media (prefers-reduced-motion: reduce){
+    *{transition:none !important}
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<header>
+  <div class="eyebrow">Week of comeback · PPL split</div>
+  <h1>Back on<br>the <span class="thin">Bar</span></h1>
+</header>
+
+<div class="phase">
+  <div class="phase-label">Current phase</div>
+  <div class="phase-btns">
+    <button class="phase-btn" data-phase="1" onclick="setPhase(1)">Week 1<small>60% loads</small></button>
+    <button class="phase-btn" data-phase="2" onclick="setPhase(2)">Week 2<small>80% loads</small></button>
+    <button class="phase-btn" data-phase="3" onclick="setPhase(3)">Week 3+<small>Full send</small></button>
+  </div>
+  <div class="phase-note" id="phaseNote"></div>
+</div>
+
+<div class="stats">
+  <div class="stat"><b id="statDone">0</b><span>Sessions done</span></div>
+  <div class="stat"><b id="statEx">0%</b><span>Exercises</span></div>
+  <div class="stat"><b id="statKegel">0/3</b><span>Kegels today</span></div>
+</div>
+
+<div id="days"></div>
+
+<div class="kegel">
+  <h2>Kegels — Daily</h2>
+  <p>Each set: 10 reps · 5 sec squeeze, 5 sec relax. Progress to 10-sec holds after 2–3 weeks.</p>
+  <div class="kegel-slots">
+    <div class="kegel-slot" data-k="0" onclick="toggleKegel(0)"><span class="ico">🌅</span>Morning</div>
+    <div class="kegel-slot" data-k="1" onclick="toggleKegel(1)"><span class="ico">☀️</span>Afternoon</div>
+    <div class="kegel-slot" data-k="2" onclick="toggleKegel(2)"><span class="ico">🌙</span>Night</div>
+  </div>
+</div>
+
+<div class="actions">
+  <button class="btn" onclick="resetWeek()">Reset week</button>
+  <button class="btn" onclick="resetKegels()">Reset kegels</button>
+</div>
+
+<p class="footnote">57kg · recomp targets: 2,100 kcal · 130g protein. Abs are built here, revealed in the kitchen.</p>
+
+</div>
+
+<script>
+const PLAN = [
+  {day:"Sun", type:"push", title:"Push A", sub:"Chest · shoulders · triceps", ex:[
+    ["Bench press","4 × 6–8", true],
+    ["Incline DB press","3 × 8–10", true],
+    ["Overhead press","3 × 8–10", true],
+    ["Lateral raises","3 × 12–15", false],
+    ["Tricep pushdowns","3 × 10–12", false],
+    ["Overhead tricep extension","3 × 10–12", false],
+  ], abs:[
+    ["Hanging leg raises","3 × 10–12"],
+    ["Plank","3 × 45–60 sec"],
+  ]},
+  {day:"Mon", type:"rest", title:"Full Rest", sub:"Recovery day", rest:"Sleep 7–8 hours. Kegels still on. Meal prep for the week if you can."},
+  {day:"Tue", type:"pull", title:"Pull A", sub:"Back · biceps", ex:[
+    ["Lat pulldowns / pull-ups","4 × 6–10", true],
+    ["Barbell rows","3 × 8–10", true],
+    ["Seated cable rows","3 × 10–12", true],
+    ["Face pulls","3 × 12–15", false],
+    ["Bicep curls","3 × 10–12", false],
+    ["Hammer curls","3 × 10–12", false],
+  ]},
+  {day:"Wed", type:"legs", title:"Legs", sub:"Quads · hamstrings · calves", ex:[
+    ["Squats","4 × 6–8", true],
+    ["Romanian deadlifts","3 × 8–10", true],
+    ["Leg press","3 × 10–12", true],
+    ["Leg curls","3 × 10–12", false],
+    ["Calf raises","4 × 12–15", false],
+  ], abs:[
+    ["Cable crunches","3 × 15"],
+    ["Russian twists / ab wheel","3 × 15"],
+  ]},
+  {day:"Thu", type:"push", title:"Push B", sub:"Variation day", ex:[
+    ["DB bench press","4 × 8–10", true],
+    ["Machine shoulder press","3 × 8–10", true],
+    ["Cable flys","3 × 12–15", false],
+    ["Dips","3 × 8–12", true],
+    ["Lateral raises","3 × 12–15", false],
+  ]},
+  {day:"Fri", type:"pull", title:"Pull B", sub:"Deadlifts light in weeks 1–2", ex:[
+    ["Deadlifts","3 × 5–6", true],
+    ["Pull-ups","3 × max", true],
+    ["T-bar / DB rows","3 × 8–10", true],
+    ["Rear delt flys","3 × 12–15", false],
+    ["Curls (any variation)","3 × 10–12", false],
+  ], abs:[
+    ["Hanging leg raises","3 × 10–12"],
+    ["Plank","3 × 45–60 sec"],
+  ]},
+  {day:"Sat", type:"rest", title:"Football", sub:"Cardio + conditioning covered", rest:"Play hard, hydrate, get protein after. This counts as your cardio and extra leg volume."},
+];
+
+const PHASE_NOTES = {
+  1:"Week 1 — use ~60% of your old working weights. 2–3 sets, stop 3–4 reps before failure. Soreness will hit hard; that's normal.",
+  2:"Week 2 — ~80% of old weights, full 3 sets. Push closer to failure but keep 1–2 reps in reserve.",
+  3:"Week 3+ — back to full weights and normal progressive overload. Add weight or reps each week.",
+};
+const RAMP = {1:"60%", 2:"80%", 3:null};
+
+// persisted state (localStorage)
+const KEY = 'comeback-tracker-v1';
+let state = { phase:1, checks:{}, kegels:[false,false,false] };
+try {
+  const saved = JSON.parse(localStorage.getItem(KEY));
+  if(saved) state = Object.assign(state, saved);
+} catch(e) {}
+
+function save(){
+  try { localStorage.setItem(KEY, JSON.stringify(state)); } catch(e) {}
+}
+
+function setPhase(p){
+  state.phase = p;
+  document.querySelectorAll('.phase-btn').forEach(b=>{
+    b.classList.toggle('active', +b.dataset.phase === p);
+  });
+  document.getElementById('phaseNote').textContent = PHASE_NOTES[p];
+  document.querySelectorAll('.ramp-hint').forEach(h=>{
+    h.style.display = RAMP[p] ? '' : 'none';
+    if(RAMP[p]) h.textContent = RAMP[p] + ' load';
+  });
+  save();
+}
+
+function render(){
+  const root = document.getElementById('days');
+  root.innerHTML = '';
+  PLAN.forEach((d,di)=>{
+    const card = document.createElement('div');
+    card.className = 'day';
+    card.id = 'day'+di;
+
+    let body = '';
+    if(d.rest){
+      body = `<div class="rest-body">${d.rest}</div>`;
+    } else {
+      const rows = (list, prefix, compound) => list.map((e,ei)=>{
+        const id = prefix+di+'-'+ei;
+        const hint = compound && e[2] ? `<span class="ramp-hint">60% load</span>` : '';
+        return `<label class="ex">
+          <input type="checkbox" id="${id}" onchange="onCheck('${id}',${di})">
+          <span class="box">✓</span>
+          <span class="ex-info"><span class="ex-name">${e[0]}</span><span class="ex-sets">${e[1]}</span></span>
+          ${hint}
+        </label>`;
+      }).join('');
+      body = `<div class="section-label">Main work</div>` + rows(d.ex,'ex',true);
+      if(d.abs){
+        body += `<div class="section-label">Abs finisher · 10 min</div>` + rows(d.abs,'ab',false);
+      }
+    }
+
+    const total = d.rest ? 0 : d.ex.length + (d.abs?d.abs.length:0);
+    card.innerHTML = `
+      <div class="day-head" onclick="toggleDay(${di})">
+        <span class="day-tag tag-${d.type}">${d.day}</span>
+        <span class="day-title"><b>${d.title}</b><span>${d.sub}</span></span>
+        ${total ? `<span class="day-progress" id="prog${di}">0/${total}</span>` : ''}
+        <span class="chev">▼</span>
+      </div>
+      <div class="day-body">${body}</div>`;
+    root.appendChild(card);
+  });
+  setPhase(state.phase);
+}
+
+function toggleDay(di){
+  document.getElementById('day'+di).classList.toggle('open');
+}
+
+function onCheck(id,di){
+  state.checks[id] = document.getElementById(id).checked;
+  updateProgress(di);
+  updateStats();
+  save();
+}
+
+function updateProgress(di){
+  const card = document.getElementById('day'+di);
+  const boxes = card.querySelectorAll('input[type=checkbox]');
+  if(!boxes.length) return;
+  const done = [...boxes].filter(b=>b.checked).length;
+  const prog = document.getElementById('prog'+di);
+  prog.textContent = done+'/'+boxes.length;
+  prog.classList.toggle('full', done===boxes.length);
+  card.classList.toggle('done', done===boxes.length);
+}
+
+function updateStats(){
+  const all = document.querySelectorAll('#days input[type=checkbox]');
+  const done = [...all].filter(b=>b.checked).length;
+  document.getElementById('statEx').textContent = all.length ? Math.round(done/all.length*100)+'%' : '0%';
+  const sessions = [...document.querySelectorAll('.day')].filter(d=>{
+    const boxes = d.querySelectorAll('input[type=checkbox]');
+    return boxes.length && [...boxes].every(b=>b.checked);
+  }).length;
+  document.getElementById('statDone').textContent = sessions;
+  const k = state.kegels.filter(Boolean).length;
+  document.getElementById('statKegel').textContent = k+'/3';
+}
+
+function toggleKegel(i){
+  state.kegels[i] = !state.kegels[i];
+  document.querySelector(`.kegel-slot[data-k="${i}"]`).classList.toggle('done', state.kegels[i]);
+  updateStats();
+  save();
+}
+
+function resetWeek(){
+  document.querySelectorAll('#days input[type=checkbox]').forEach(b=>b.checked=false);
+  state.checks = {};
+  PLAN.forEach((d,di)=>{ if(!d.rest) updateProgress(di); });
+  document.querySelectorAll('.day').forEach(d=>d.classList.remove('done'));
+  updateStats();
+  save();
+}
+
+function resetKegels(){
+  state.kegels = [false,false,false];
+  document.querySelectorAll('.kegel-slot').forEach(s=>s.classList.remove('done'));
+  updateStats();
+  save();
+}
+
+function restoreState(){
+  // checkboxes
+  Object.entries(state.checks).forEach(([id,val])=>{
+    const el = document.getElementById(id);
+    if(el) el.checked = val;
+  });
+  PLAN.forEach((d,di)=>{ if(!d.rest) updateProgress(di); });
+  // kegels
+  state.kegels.forEach((v,i)=>{
+    if(v) document.querySelector(`.kegel-slot[data-k="${i}"]`).classList.add('done');
+  });
+}
+
+render();
+restoreState();
+updateStats();
+</script>
+</body>
+</html>
